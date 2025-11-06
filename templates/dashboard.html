@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% block content %}
+
+<!-- Dashboard Header -->
+<div class="dashboard-header text-center mt-4">
+  <h2 class="page-title fw-bold text-primary">Welcome, {{ current_user.username }} 👋</h2>
+  <p class="text-muted">Organize your projects visually using boards and collaborate with others.</p>
+
+  <!-- Create Board Button -->
+  <button class="btn btn-gradient mt-3 px-4 py-2" data-bs-toggle="modal" data-bs-target="#createBoardModal">
+    + Create New Board
+  </button>
+</div>
+
+<!-- Boards Section -->
+<div class="boards-grid container mt-5 d-flex flex-wrap justify-content-center gap-4">
+  {% for board in boards %}
+  <div class="board-card card shadow-sm p-4 text-center border-0" style="width: 280px;">
+    <h4 class="board-title text-primary fw-bold">{{ board.name }}</h4>
+
+    <!-- Collaborators Section -->
+    <div class="mt-3">
+      <strong class="small text-muted d-block">Collaborators:</strong>
+      {% if board.collaborators %}
+        <div class="d-flex flex-wrap justify-content-center mt-1">
+          {% for user in board.collaborators %}
+            <span class="badge bg-info text-dark m-1 px-2 py-1">{{ user.username }}</span>
+          {% endfor %}
+        </div>
+      {% else %}
+        <p class="text-muted small mt-1">No collaborators yet.</p>
+      {% endif %}
+    </div>
+
+    <!-- Owner Info -->
+    <p class="text-muted small mt-2">
+      <i class="fa fa-user"></i> Owner: <strong>{{ board.owner.username }}</strong>
+    </p>
+
+    <!-- Action Buttons -->
+    <div class="board-actions d-flex justify-content-center gap-2 mt-3">
+      <!-- View Board -->
+      <a href="{{ url_for('view_board', board_id=board.id) }}" class="btn btn-sm btn-outline-primary" title="View Board">
+        <i class="fa fa-eye"></i>
+      </a>
+
+      <!-- Edit Board -->
+      <button class="btn btn-sm btn-warning" data-bs-toggle="modal" data-bs-target="#editBoardModal{{ board.id }}" title="Edit Board">
+        <i class="fa fa-edit"></i>
+      </button>
+
+      <!-- Delete Board -->
+      <form method="POST" action="{{ url_for('delete_board', board_id=board.id) }}" style="display:inline;"
+            onsubmit="return confirm('Are you sure you want to delete this board?');">
+        <button type="submit" class="btn btn-sm btn-danger" title="Delete Board">
+          <i class="fa fa-trash"></i>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Edit Board Modal -->
+  <div class="modal fade" id="editBoardModal{{ board.id }}" tabindex="-1" aria-labelledby="editBoardLabel{{ board.id }}" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content glass-modal p-4">
+        <div class="modal-header border-0">
+          <h5 class="modal-title fw-bold text-primary" id="editBoardLabel{{ board.id }}">Edit Board</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+
+        <form method="POST" action="{{ url_for('update_board', board_id=board.id) }}">
+          <div class="modal-body">
+            <input type="text" name="board_name" value="{{ board.name }}" class="form-control"
+                   placeholder="Enter new board name" required>
+          </div>
+          <div class="modal-footer border-0">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-warning">Update</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  {% else %}
+  <div class="empty text-center text-muted mt-5">
+    <p>No boards yet. Click “Create New Board” to start your first one!</p>
+  </div>
+  {% endfor %}
+</div>
+
+<!-- Create Board Modal -->
+<div class="modal fade" id="createBoardModal" tabindex="-1" aria-labelledby="createBoardLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content glass-modal p-4">
+      <div class="modal-header border-0">
+        <h5 class="modal-title fw-bold text-primary" id="createBoardLabel">Create New Board</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <form method="POST" action="{{ url_for('create_board') }}">
+        <div class="modal-body">
+          <input type="text" name="board_name" class="form-control" placeholder="Enter board name" required>
+        </div>
+        <div class="modal-footer border-0">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-gradient">Create</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
